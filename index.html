@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>XS System Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e30;--panel2:#14263b;--line:#29415d;--text:#eaf4ff;--muted:#9bb0c8;--blue:#55b7ff;--cyan:#65e4e0;--green:#65d6a1;--amber:#ffc66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#163d60 0,transparent 42%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 15px calc(28px + env(safe-area-inset-bottom))}
+header{padding:24px 3px 17px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;font-weight:800}.head{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:29px;line-height:1.1;margin:7px 0}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 5px}p{color:var(--muted);line-height:1.5;margin:7px 0}.orb{width:55px;height:55px;border:1px solid #3d8fbd;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#173d5b,#0d1b2d);box-shadow:0 0 28px #258ed344;font-size:25px}
+.status{display:flex;align-items:center;gap:8px;color:#a9e9ca;font-size:12px;background:#102a2a;border:1px solid #245b4b;border-radius:30px;padding:8px 11px;width:max-content;margin-top:13px}.dot{width:7px;height:7px;background:var(--green);border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}.tile,.panel{background:linear-gradient(145deg,var(--panel),#0d1929);border:1px solid var(--line);border-radius:17px;padding:15px}.tile{min-height:116px;text-align:left;color:var(--text);font:inherit;cursor:pointer}.tile:active,button:active{transform:scale(.985)}.ico{font-size:23px;margin-bottom:9px}.tile small{color:var(--muted);display:block;line-height:1.35;margin-top:5px}.panel{margin:12px 0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:10px;letter-spacing:1px;color:var(--cyan);border:1px solid #28607a;padding:5px 8px;border-radius:20px}.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #20344a}.row:last-child{border:0}.value{color:#d8eaff;text-align:right;overflow-wrap:anywhere}.muted{color:var(--muted)}button,.link{border:1px solid #35658c;background:#12314c;color:#eaf6ff;border-radius:11px;padding:11px 13px;font-weight:650;font-size:13px;text-decoration:none;display:inline-block;cursor:pointer}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.warning{border-color:#76552c;background:#2b2114;color:#ffe0a8}.good{color:var(--green)}.notice{font-size:12px;color:var(--muted);background:#0b1726;border-left:3px solid var(--blue);padding:10px 12px;border-radius:8px;line-height:1.5}.hide{display:none}footer{text-align:center;color:#7088a2;font-size:11px;padding:15px 0 8px}.sub{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">DEVICE UTILITIES / READ-ONLY FIRST</div>
+ <div class="head"><div><h1>XS System Lab</h1><p>iPhone diagnostics & safe iOS shortcuts</p></div><div class="orb">⌁</div></div>
+ <div class="status"><span class="dot"></span> Safety mode active · no device modifications</div>
+</header>
+
+<section class="panel">
+ <div class="section-head"><h2>Device profile</h2><span class="tag">LOCAL CHECK</span></div>
+ <div class="row"><span class="muted">Model</span><span class="value">iPhone XS (reported)</span></div>
+ <div class="row"><span class="muted">iOS version</span><span class="value">18.7.13 (reported)</span></div>
+ <div class="row"><span class="muted">Toolkit mode</span><span class="value good">Read-only</span></div>
+ <p class="sub">This is a browser-based companion. iOS does not let a webpage read every hardware metric or change protected system settings.</p>
+</section>
+
+<div class="grid">
+ <button class="tile" onclick="show('diagnostics')"><div class="ico">▦</div><b>Device diagnostics</b><small>Open Apple-provided diagnostic and information screens.</small></button>
+ <button class="tile" onclick="show('settings')"><div class="ico">⚙</div><b>Hidden settings</b><small>Useful iOS settings and supported deep links.</small></button>
+ <button class="tile" onclick="show('network')"><div class="ico">⌁</div><b>Network lab</b><small>Connection checks and safe network guidance.</small></button>
+ <button class="tile" onclick="show('developer')"><div class="ico">⌘</div><b>Developer tools</b><small>Understand developer options and limits.</small></button>
+</div>
+
+<section id="home" class="panel">
+ <div class="section-head"><h2>Safety centre</h2><span class="tag">PROTECTED</span></div>
+ <p>This first release does not jailbreak, install profiles, change configuration, write system files, or run exploits.</p>
+ <div class="notice">Never install an unknown configuration profile, certificate, app, or “jailbreak” file just because a website promises hidden features. A normal Safari page cannot grant itself system-level access.</div>
+ <div class="btnrow"><button onclick="show('safety')">View safety rules</button><button onclick="show('about')">What this toolkit can do</button></div>
+</section>
+
+<section id="diagnostics" class="panel hide">
+ <div class="section-head"><h2>Device diagnostics</h2><span class="tag">APPLE SCREENS</span></div>
+ <p>These links open standard iOS settings or Apple support destinations. Availability can vary by iOS release.</p>
+ <div class="row"><span>About this iPhone</span><a class="link" href="App-prefs:root=General&path=About">Open</a></div>
+ <div class="row"><span>Battery settings</span><a class="link" href="App-prefs:root=Battery">Open</a></div>
+ <div class="row"><span>Battery health</span><a class="link" href="App-prefs:root=Battery&path=BATTERY_HEALTH">Try</a></div>
+ <div class="row"><span>Analytics & improvements</span><a class="link" href="App-prefs:root=Privacy&path=Analytics">Try</a></div>
+ <div class="row"><span>Storage</span><a class="link" href="App-prefs:root=General&path=STORAGE_MGMT">Try</a></div>
+ <p class="notice">If a link does nothing, open Settings manually and follow the matching menu. Apple may block third-party deep links; this is not a fault with your phone.</p>
+ <button onclick="home()">Back to dashboard</button>
+</section>
+
+<section id="settings" class="panel hide">
+ <div class="section-head"><h2>Hidden settings</h2><span class="tag">SAFE SHORTCUTS</span></div>
+ <div class="row"><span>Accessibility</span><a class="link" href="App-prefs:root=Accessibility">Open</a></div>
+ <div class="row"><span>Control Centre</span><a class="link" href="App-prefs:root=ControlCenter">Try</a></div>
+ <div class="row"><span>Display & brightness</span><a class="link" href="App-prefs:root=DISPLAY">Try</a></div>
+ <div class="row"><span>Sounds & haptics</span><a class="link" href="App-prefs:root=Sounds">Try</a></div>
+ <div class="row"><span>Privacy & security</span><a class="link" href="App-prefs:root=Privacy">Try</a></div>
+ <p class="notice">These are shortcuts only. They do not unlock hidden Apple menus or bypass permissions.</p>
+ <button onclick="home()">Back to dashboard</button>
+</section>
+
+<section id="network" class="panel hide">
+ <div class="section-head"><h2>Network lab</h2><span class="tag">NO SCANNING</span></div>
+ <div class="row"><span>Wi-Fi settings</span><a class="link" href="App-prefs:root=WIFI">Open</a></div>
+ <div class="row"><span>Mobile data</span><a class="link" href="App-prefs:root=MOBILE_DATA_SETTINGS_ID">Try</a></div>
+ <div class="row"><span>VPN & device management</span><a class="link" href="App-prefs:root=General&path=ManagedConfigurationList">Try</a></div>
+ <p>This version does not probe nearby devices, capture traffic, change DNS, or alter network configuration.</p>
+ <button onclick="home()">Back to dashboard</button>
+</section>
+
+<section id="developer" class="panel hide">
+ <div class="section-head"><h2>Developer tools</h2><span class="tag">INFORMATION</span></div>
+ <p>iOS developer features are intentionally restricted. Enabling Developer Mode, where available, is not the same as jailbreaking and does not grant root access.</p>
+ <div class="row"><span>Safari advanced settings</span><a class="link" href="App-prefs:root=SAFARI&path=ADVANCED">Try</a></div>
+ <div class="row"><span>Developer Mode</span><span class="value">Not remotely toggleable</span></div>
+ <p class="notice">Do not enable developer options or install developer-signed apps unless you understand the source and trust it.</p>
+ <button onclick="home()">Back to dashboard</button>
+</section>
+
+<section id="safety" class="panel hide">
+ <h2>Safety rules</h2>
+ <ul class="muted" style="line-height:1.8;padding-left:20px">
+ <li>No jailbreak or exploit execution from this toolkit.</li><li>No firmware downgrade, restore, or boot modifications.</li><li>No unknown profiles, certificates, or enterprise apps.</li><li>No changes to protected system files or security settings.</li><li>Any future action that changes a setting must be clearly explained and confirmed by you.</li>
+ </ul><button onclick="home()">Back to dashboard</button>
+</section>
+
+<section id="about" class="panel hide">
+ <h2>What this toolkit can do</h2>
+ <p>It can organise safe shortcuts, explain lesser-known iOS controls, provide checklists, and help you inspect information that Apple makes available.</p>
+ <p>It cannot make Safari access private APIs, read battery cycle count on demand, control the camera or sensors in the background, or bypass iOS security.</p>
+ <button onclick="home()">Back to dashboard</button>
+</section>
+
+<footer>XS SYSTEM LAB · VERSION 0.1 · SAFETY-FIRST BUILD<br>Runs locally in your browser; no account or device profile required.</footer>
+<script>
+function show(id){document.querySelectorAll('body > section').forEach(s=>s.classList.add('hide'));document.getElementById(id).classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'})}
+function home(){document.querySelectorAll('body > section').forEach(s=>s.classList.add('hide'));document.getElementById('home').classList.remove('hide');window.scrollTo({top:0,behavior:'smooth'})}
+</script>
+</body></html>
