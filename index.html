@@ -34,6 +34,9 @@
 
  <div id="dashboard">
   <div class="tiles">
+   <button class="tile" data-open="battery"><div class="ico">🔋</div><b>Battery lab</b><small>Log replacement details and track readings over time.</small></button>
+   <button class="tile" data-open="repair"><div class="ico">🛠</div><b>Repair centre</b><small>Pre- and post-repair checks for battery, port and camera.</small></button>
+   <button class="tile" data-open="system"><div class="ico">▣</div><b>System inspector</b><small>Review iOS information and supported diagnostic routes.</small></button>
    <button class="tile" data-open="diagnostics"><div class="ico">▦</div><b>Live diagnostics</b><small>Check browser, screen, connection and storage information.</small></button>
    <button class="tile" data-open="settings"><div class="ico">⚙</div><b>iOS settings guide</b><small>Safe routes to useful Apple settings.</small></button>
    <button class="tile" data-open="network"><div class="ico">⌁</div><b>Network lab</b><small>Inspect the connection information Safari exposes.</small></button>
@@ -52,6 +55,58 @@
    <div class="actions"><button class="secondary" data-open="safety">Read safety rules</button><button class="secondary" data-open="about">What this app can do</button></div>
   </section>
  </div>
+
+ <section id="battery" class="panel hidden">
+  <div class="bar"><h2>Battery lab</h2><span class="tag">MANUAL RECORDS</span></div>
+  <p>Record the figures shown by iOS and observations from your replacement battery. This page cannot read the battery's internal controller, cycle count or genuine status directly.</p>
+  <div class="notice">Important: your replacement's stated 3210mAh capacity is a manufacturer/seller claim until independently verified. A calculated trend here is not Apple's Battery Health reading and cannot certify the cell's condition.</div>
+  <h3 style="margin-top:16px">Replacement record</h3>
+  <div class="kv"><span>Device</span><strong>iPhone XS</strong></div>
+  <div class="kv"><span>Replacement capacity (claimed)</span><strong>3210mAh</strong></div>
+  <div class="kv"><span>Battery type / source</span><strong>Aftermarket (user supplied)</strong></div>
+  <label class="sub" for="batteryDate">Installation date</label><input id="batteryDate" type="date">
+  <label class="sub" for="batteryBrand">Brand / seller (optional)</label><input id="batteryBrand" type="text" maxlength="80" placeholder="Enter the label or seller">
+  <div class="actions"><button id="saveBatteryRecord">Save replacement record</button></div>
+  <h3 style="margin-top:18px">Add a battery observation</h3>
+  <p class="sub">Enter the percentage and any Battery Health figure visible in Settings. Leave maximum capacity blank if iOS does not show a reliable value.</p>
+  <label class="sub" for="chargePercent">Charge level (%)</label><input id="chargePercent" type="number" min="0" max="100" inputmode="numeric" placeholder="e.g. 78">
+  <label class="sub" for="healthPercent">iOS maximum capacity (%) — optional</label><input id="healthPercent" type="number" min="0" max="100" inputmode="numeric" placeholder="Only if shown by iOS">
+  <label class="sub" for="batteryNote">Notes (temperature, unexpected shutdowns, charging behaviour)</label><textarea id="batteryNote" rows="3" maxlength="500" placeholder="Describe what you observed"></textarea>
+  <div class="actions"><button id="addBatteryEntry">Save observation</button><button class="secondary" id="exportBattery">Export records</button><button class="secondary" id="clearBattery">Clear records</button></div>
+  <div id="batteryStatus" aria-live="polite"><p class="sub">Records stay in this browser on this device. They are not sent to a server.</p></div>
+  <h3 style="margin-top:18px">Saved observations</h3><div id="batteryEntries"><p class="sub">No observations saved yet.</p></div>
+  <h3 style="margin-top:18px">Where to check iOS battery information</h3>
+  <ol class="checklist"><li>Open Settings → Battery → Battery Health & Charging.</li><li>Read any “Important Battery Message” or “Unable to verify” warning carefully.</li><li>Open Settings → General → About → Parts and Service History, if shown.</li><li>Record the exact wording above. Do not assume an estimated percentage is genuine if iOS warns it cannot verify the battery.</li></ol>
+  <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
+ </section>
+
+ <section id="repair" class="panel hidden">
+  <div class="bar"><h2>Repair centre</h2><span class="tag">CHECKLISTS</span></div>
+  <p>Use this section to document the condition before and after repairs. Complete checks only when the phone is safely reassembled.</p>
+  <h3>Battery replacement checks</h3>
+  <ul class="checklist"><li>Back up important data before opening the phone.</li><li>Power off fully and disconnect power before repair.</li><li>Never bend, puncture, crush or pry against the lithium-ion cell.</li><li>Stop if the battery is swollen, hot, damaged, smoking or emitting an unusual smell.</li><li>After reassembly, check charging, unexpected heat, shutdowns and battery warnings.</li></ul>
+  <h3>Charging port checks</h3>
+  <ul class="checklist"><li>Inspect cable fit and charging stability.</li><li>Test wired charging with a known-good cable and adapter.</li><li>Check microphone and speaker functions that may be affected by the port assembly.</li></ul>
+  <h3>Rear camera cover checks</h3>
+  <ul class="checklist"><li>Check the cover is secure and camera lenses are clean.</li><li>Test focus, flash and each rear camera mode.</li><li>Check for dust or haze under the cover.</li></ul>
+  <div class="notice">Battery replacement is the highest-risk part of this work. If the adhesive or cell resists removal, stop rather than forcing it. A qualified repair technician is the safer option.</div>
+  <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
+ </section>
+
+ <section id="system" class="panel hidden">
+  <div class="bar"><h2>System inspector</h2><span class="tag">SUPPORTED ACCESS</span></div>
+  <p>iOS deliberately limits what a website can inspect. This section lists the safest places to find information without installing profiles or changing security settings.</p>
+  <div class="result"><span>iOS version / build</span><strong>Settings → General → About</strong></div>
+  <div class="result"><span>Model number / serial</span><strong>Settings → General → About</strong></div>
+  <div class="result"><span>Parts and Service History</span><strong>Settings → General → About (if available)</strong></div>
+  <div class="result"><span>Battery Health</span><strong>Settings → Battery → Battery Health & Charging</strong></div>
+  <div class="result"><span>Analytics data</span><strong>Settings → Privacy & Security → Analytics & Improvements</strong></div>
+  <div class="result"><span>App permissions</span><strong>Settings → Privacy & Security</strong></div>
+  <div class="notice">Analytics files can contain technical and personal information. Only share a log after reviewing it. We can inspect a copy you choose to provide, but we will not assume it contains battery cycle count or reliable maximum capacity.</div>
+  <h3 style="margin-top:16px">What this toolkit cannot access</h3>
+  <ul class="checklist"><li>Root filesystem, protected databases or private iOS APIs.</li><li>Live battery controller data or verified battery pairing.</li><li>Secure Enclave contents, passcodes or Activation Lock controls.</li><li>All installed app data, messages, photos or private location history.</li><li>Hardware calibration or Apple's service configuration tools.</li></ul>
+  <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
+ </section>
 
  <section id="diagnostics" class="panel hidden">
   <div class="bar"><h2>Live diagnostics</h2><span class="tag">BROWSER DATA</span></div>
@@ -112,6 +167,19 @@ function show(id){document.querySelectorAll('main > section, #dashboard').forEac
 function home(){document.querySelectorAll('main > section').forEach(e=>e.classList.add('hidden'));$('dashboard').classList.remove('hidden');history.replaceState(null,'',location.pathname+location.search);scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.open)));
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',home));
+const BATTERY_KEY='xs-system-lab-battery-v1';
+function loadBattery(){try{return JSON.parse(localStorage.getItem(BATTERY_KEY)||'{"record":{},"entries":[]}');}catch(e){return {record:{},entries:[]};}}
+function saveBattery(data){try{localStorage.setItem(BATTERY_KEY,JSON.stringify(data));return true;}catch(e){$('batteryStatus').textContent='Could not save locally. Browser storage may be disabled or full.';return false;}}
+function renderBattery(){
+ const d=loadBattery();const r=d.record||{};
+ $('batteryDate').value=r.date||'';$('batteryBrand').value=r.brand||'';
+ $('batteryEntries').innerHTML=d.entries.length?d.entries.slice().reverse().map(e=>'<div class="panel">'+row('Date',esc(e.date))+row('Charge level',esc(e.charge)+'%')+(e.health!==''?row('iOS maximum capacity entered',esc(e.health)+'%'):'')+(e.note?'<p>'+esc(e.note)+'</p>':'')+'</div>').join(''):'<p class="sub">No observations saved yet.</p>';
+}
+$('saveBatteryRecord').addEventListener('click',()=>{const d=loadBattery();d.record={date:$('batteryDate').value,brand:$('batteryBrand').value.trim(),capacityClaimed:3210};if(saveBattery(d))$('batteryStatus').textContent='Replacement record saved on this device.';});
+$('addBatteryEntry').addEventListener('click',()=>{const c=$('chargePercent').value,h=$('healthPercent').value;if(c===''||Number(c)<0||Number(c)>100||!Number.isFinite(Number(c))){$('batteryStatus').textContent='Enter a valid charge level from 0 to 100.';return;}if(h!==''&&(Number(h)<0||Number(h)>100||!Number.isFinite(Number(h)))){$('batteryStatus').textContent='Maximum capacity must be between 0 and 100.';return;}const d=loadBattery();d.entries.push({date:new Date().toISOString(),charge:Number(c),health:h===''?'':Number(h),note:$('batteryNote').value.trim()});if(saveBattery(d)){$('batteryStatus').textContent='Observation saved locally.';$('chargePercent').value='';$('healthPercent').value='';$('batteryNote').value='';renderBattery();}});
+$('exportBattery').addEventListener('click',()=>{const data=JSON.stringify(loadBattery(),null,2),url=URL.createObjectURL(new Blob([data],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='xs-system-lab-battery-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('clearBattery').addEventListener('click',()=>{if(confirm('Delete all battery records stored by XS System Lab in this browser? This cannot be undone.')){localStorage.removeItem(BATTERY_KEY);renderBattery();$('batteryStatus').textContent='Battery records cleared from this browser.';}});
+renderBattery();
 function browserName(){const u=navigator.userAgent||'';if(/CriOS/i.test(u))return 'Chrome on iOS (WebKit)';if(/FxiOS/i.test(u))return 'Firefox on iOS (WebKit)';if(/EdgiOS/i.test(u))return 'Edge on iOS (WebKit)';if(/Safari/i.test(u))return 'Safari / WebKit';return 'Browser not identified';}
 function collect(){return [
 ['Browser',browserName()],['User agent',navigator.userAgent||'Not provided'],['Platform hint',navigator.platform||'Not provided'],['Touch points',navigator.maxTouchPoints??'Not provided'],
