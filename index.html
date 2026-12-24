@@ -56,7 +56,7 @@
  <section id="diagnostics" class="panel hidden">
   <div class="bar"><h2>Live diagnostics</h2><span class="tag">BROWSER DATA</span></div>
   <div id="diagnosticResults"><p>Tap Run diagnostics to inspect the information Safari makes available to this page.</p></div>
-  <div class="actions"><button id="runCheck2">Run again</button><button class="secondary" data-home>Dashboard</button></div>
+  <div class="actions"><button id="runCheck2">Run diagnostics</button><button class="secondary" id="copyReport">Copy report</button><button class="secondary" data-home>Dashboard</button></div>
  </section>
 
  <section id="settings" class="panel hidden">
@@ -76,20 +76,21 @@
   <div class="bar"><h2>Network lab</h2><span class="tag">NO SCANNING</span></div>
   <div id="networkResults"></div>
   <p class="notice">This tool does not scan nearby devices, capture traffic, change DNS, or alter network settings. Browser connection details are limited and may not be supplied by iOS.</p>
-  <div class="actions"><button id="networkRefresh">Refresh checks</button><button class="secondary" data-home>Dashboard</button></div>
+  <div class="actions"><button id="networkRefresh">Refresh checks</button><button id="testConnection">Run connection test</button><button class="secondary" data-home>Dashboard</button></div><div id="connectionTestResult" aria-live="polite"><p class="sub">One small request to this website only. No network scanning or download-speed test.</p></div>
  </section>
 
+ <section id="install" class="panel hidden"><div class="bar"><h2>Add to Home Screen</h2><span class="tag">OPTIONAL</span></div><ol class="checklist"><li>Open this page in Safari.</li><li>Tap the Share icon.</li><li>Scroll down and choose “Add to Home Screen”.</li><li>Confirm the name and tap Add.</li></ol><p class="notice">This creates a website shortcut, not a native iOS app. It grants no extra permissions.</p><div class="actions"><button class="secondary" data-home>Dashboard</button></div></section>
  <section id="developer" class="panel hidden">
   <div class="bar"><h2>Developer guide</h2><span class="tag">INFORMATION</span></div>
-  <h3>Safari Web Inspector</h3><p>For web development, Apple supports inspecting Safari pages from a trusted Mac. This toolkit cannot enable it remotely, and it does not need it for normal use.</p>
+  <h3>Safari Web Inspector</h3><p>For web development with a trusted Mac, open iPhone Settings → Apps → Safari → Advanced and look for Web Inspector. On some iOS layouts Safari appears directly in Settings. Connect the iPhone to the Mac and use Safari’s Develop menu. This toolkit cannot enable it remotely.</p>
   <h3>iOS Developer Mode</h3><p>Developer Mode is intended for app development and does not provide root access or remove Apple's security protections. Do not enable it just to use this website.</p>
-  <h3>Shortcuts</h3><p>Apple Shortcuts can automate supported actions with your permission. Some actions require confirmation or are unavailable on certain iOS versions.</p>
+  <h3>Shortcuts</h3><p>Apple Shortcuts can automate supported actions with your permission. Inspect each shortcut before adding it. Avoid shortcuts requesting unnecessary access to contacts, photos, files or location.</p>
   <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
  </section>
 
  <section id="safety" class="panel hidden">
   <div class="bar"><h2>Safety rules</h2><span class="tag">NON-NEGOTIABLE</span></div>
-  <ul class="checklist"><li>No jailbreak or exploit execution.</li><li>No firmware downgrade, restore, or boot changes.</li><li>No unknown configuration profiles, certificates or enterprise apps.</li><li>No protected system-file or security-setting modifications.</li><li>Any future feature that changes a setting must explain the effect and ask you first.</li></ul>
+  <ul class="checklist"><li>No jailbreak or exploit execution.</li><li>No firmware downgrade, restore, or boot changes.</li><li>No unknown configuration profiles, certificates or enterprise apps.</li><li>No protected system-file or security-setting modifications.</li><li>Never share your Apple Account password, device passcode or verification codes with an unlocker tool.</li><li>Do not trust webpages claiming they can bypass Activation Lock or grant root access.</li><li>Any future feature that changes a setting must explain the effect and ask you first.</li></ul>
   <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
  </section>
 
@@ -103,53 +104,49 @@
  <footer class="footer">XS SYSTEM LAB · VERSION 1.0 · BUILT FOR SAFETY<br>Local browser checks only · No account · No device profile</footer>
 </main>
 <script>
+'use strict';
 const $=id=>document.getElementById(id);
-function show(id){document.querySelectorAll('main > section, #dashboard').forEach(el=>el.classList.add('hidden'));$(id).classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
-function home(){document.querySelectorAll('main > section').forEach(el=>el.classList.add('hidden'));$('dashboard').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+const esc=v=>String(v??'Not provided').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const row=(a,b)=>'<div class="result"><span>'+esc(a)+'</span><strong>'+esc(b)+'</strong></div>';
+function show(id){document.querySelectorAll('main > section, #dashboard').forEach(e=>e.classList.add('hidden'));if($(id))$(id).classList.remove('hidden');history.replaceState(null,'','#'+id);scrollTo({top:0,behavior:'smooth'});}
+function home(){document.querySelectorAll('main > section').forEach(e=>e.classList.add('hidden'));$('dashboard').classList.remove('hidden');history.replaceState(null,'',location.pathname+location.search);scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.open)));
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',home));
-function row(label,value){return '<div class="result"><span>'+label+'</span><strong>'+String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong></div>'}
-function runDiagnostics(){
- const ua=navigator.userAgent||'Unavailable';
- const data=[
-  ['Browser',/CriOS/i.test(ua)?'Chrome on iOS':/Safari/i.test(ua)?'Safari / WebKit':'Browser detected'],
-  ['Platform',navigator.platform||'Not provided'],
-  ['Touch points',navigator.maxTouchPoints??'Not provided'],
-  ['Screen',screen.width+' × '+screen.height+' CSS pixels'],
-  ['Pixel ratio',window.devicePixelRatio||'Not provided'],
-  ['Viewport',innerWidth+' × '+innerHeight+' CSS pixels'],
-  ['JavaScript','Enabled'],
-  ['Cookies',navigator.cookieEnabled?'Enabled':'Disabled'],
-  ['Secure connection',location.protocol==='https:'?'HTTPS secure':'Not HTTPS'],
-  ['Online status',navigator.onLine?'Browser reports online':'Browser reports offline'],
-  ['Language',navigator.language||'Not provided'],
-  ['Timezone',Intl.DateTimeFormat().resolvedOptions().timeZone||'Not provided']
- ];
- if(navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(v=>{const mb=n=>typeof n==='number'?(n/1048576).toFixed(1)+' MB':'Not provided';$('diagnosticResults').insertAdjacentHTML('beforeend',row('Site storage used',mb(v.usage)) + row('Site storage quota',mb(v.quota)));});}
- $('diagnosticResults').innerHTML=data.map(x=>row(x[0],x[1])).join('');
- $('quickResults').innerHTML='<p class="good sub">Checks completed at '+new Date().toLocaleTimeString()+'</p>'+data.slice(0,5).map(x=>row(x[0],x[1])).join('');
- $('connectionState').textContent=navigator.onLine?'Online':'Offline';
+function browserName(){const u=navigator.userAgent||'';if(/CriOS/i.test(u))return 'Chrome on iOS (WebKit)';if(/FxiOS/i.test(u))return 'Firefox on iOS (WebKit)';if(/EdgiOS/i.test(u))return 'Edge on iOS (WebKit)';if(/Safari/i.test(u))return 'Safari / WebKit';return 'Browser not identified';}
+function collect(){return [
+['Browser',browserName()],['User agent',navigator.userAgent||'Not provided'],['Platform hint',navigator.platform||'Not provided'],['Touch points',navigator.maxTouchPoints??'Not provided'],
+['Screen size',screen.width+' × '+screen.height+' CSS px'],['Available screen',screen.availWidth+' × '+screen.availHeight+' CSS px'],['Pixel ratio',devicePixelRatio||'Not provided'],['Viewport',innerWidth+' × '+innerHeight+' CSS px'],
+['Orientation',screen.orientation?.type|| (innerWidth>innerHeight?'Landscape':'Portrait (inferred)')],['JavaScript','Enabled'],['Cookies',navigator.cookieEnabled?'Enabled':'Disabled'],
+['HTTPS',location.protocol==='https:'?'Secure HTTPS':'Not HTTPS'],['Online status',navigator.onLine?'Online':'Offline'],['Language',navigator.language||'Not provided'],
+['Timezone',Intl.DateTimeFormat().resolvedOptions().timeZone||'Not provided'],['Logical CPU cores',navigator.hardwareConcurrency||'Not exposed'],
+['Device memory hint',navigator.deviceMemory?navigator.deviceMemory+' GB':'Not exposed by this browser']
+];}
+let report='';
+async function runDiagnostics(){
+ $('diagnosticResults').innerHTML='<p class="sub">Running browser checks…</p>';$('quickResults').innerHTML='<p class="sub">Checking…</p>';
+ const data=collect();let storage='Not exposed';
+ if(navigator.storage?.estimate){try{const v=await navigator.storage.estimate();const mb=n=>typeof n==='number'?(n/1048576).toFixed(2)+' MB':'Not provided';storage='Used '+mb(v.usage)+' / '+mb(v.quota);}catch(e){storage='Unavailable';}}
+ data.push(['Site storage estimate',storage],['Battery information','Not available to this page on many iPhones'],['Hardware diagnostics','Not available through a standard Safari webpage']);
+ report='XS SYSTEM LAB — BROWSER DIAGNOSTIC REPORT\nGenerated: '+new Date().toLocaleString()+'\n'+data.map(x=>x[0]+': '+x[1]).join('\n')+'\n\nBrowser-level information only; not a hardware diagnostic.';
+ $('diagnosticResults').innerHTML=data.map(x=>row(x[0],x[1])).join('')+'<p class="good sub">Completed '+esc(new Date().toLocaleTimeString())+'. No device settings were changed.</p>';
+ $('quickResults').innerHTML='<p class="good sub">Checks completed · '+esc(new Date().toLocaleTimeString())+'</p>'+data.slice(0,6).map(x=>row(x[0],x[1])).join('')+'<div class="actions"><button class="secondary" id="copyQuickReport">Copy report</button></div>';
+ $('copyQuickReport')?.addEventListener('click',copyReport);$('connectionState').textContent=navigator.onLine?'Online':'Offline';
 }
-function networkCheck(){
- const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
- $('networkResults').innerHTML=[
-  row('Online status',navigator.onLine?'Online':'Offline'),
-  row('Connection API',c?'Available':'Not exposed by this browser'),
-  row('Connection type',c?.type||'Not provided'),
-  row('Effective type',c?.effectiveType||'Not provided'),
-  row('Downlink estimate',c?.downlink?c.downlink+' Mbps':'Not provided'),
-  row('Data saver',c?.saveData===undefined?'Not provided':c.saveData?'Enabled':'Disabled'),
-  row('Secure site',location.protocol==='https:'?'Yes':'No')
- ].join('');
-}
-$('runCheck').addEventListener('click',runDiagnostics);
-$('runCheck2').addEventListener('click',runDiagnostics);
-$('networkRefresh').addEventListener('click',networkCheck);
-$('installHelp').addEventListener('click',()=>alert('In Safari, tap the Share button, scroll down and choose “Add to Home Screen”. If you are using Chrome, open the page in Safari first.'));
-window.addEventListener('online',()=>{$('connectionState').textContent='Online';networkCheck();});
-window.addEventListener('offline',()=>{$('connectionState').textContent='Offline';networkCheck();});
-$('connectionState').textContent=navigator.onLine?'Online':'Offline';networkCheck();
-if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+async function copyReport(){if(!report)await runDiagnostics();try{await navigator.clipboard.writeText(report);announce('Diagnostic report copied.');}catch(e){announce('Clipboard access was blocked. You can review the report on the diagnostics page.');}}
+function announce(s){let e=$('appNotice');if(!e){e=document.createElement('div');e.id='appNotice';e.className='notice';e.setAttribute('role','status');document.querySelector('main').prepend(e);}e.textContent=s;}
+function networkCheck(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;$('networkResults').innerHTML=[
+row('Current status',navigator.onLine?'Online':'Offline'),row('Connection API',c?'Available':'Not exposed by iOS browser'),row('Connection type',c?.type||'Not provided'),
+row('Effective connection',c?.effectiveType||'Not provided'),row('Downlink estimate',c?.downlink?c.downlink+' Mbps':'Not provided'),row('Round-trip estimate',c?.rtt?c.rtt+' ms':'Not provided'),
+row('Data saver',c?.saveData===undefined?'Not provided':c.saveData?'Enabled':'Disabled'),row('Secure website',location.protocol==='https:'?'Yes':'No'),row('Last refreshed',new Date().toLocaleTimeString())].join('');}
+async function connectionTest(){const out=$('connectionTestResult'),btn=$('testConnection');if(!navigator.onLine){out.textContent='Your browser reports that it is offline.';return;}btn.disabled=true;btn.textContent='Testing…';out.textContent='Requesting this website only…';const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000),t=performance.now();try{const r=await fetch('./?connection-check='+Date.now(),{cache:'no-store',signal:ctl.signal});out.innerHTML=row('Website response',r.ok?'Successful':'HTTP '+r.status)+row('Round-trip time',Math.round(performance.now()-t)+' ms')+'<p class="sub">This checks access to this website only; it is not an internet speed test.</p>';}catch(e){out.textContent='The request failed or timed out. Other internet services may still work.';}finally{clearTimeout(timer);btn.disabled=false;btn.textContent='Run connection test';}}
+$('runCheck').addEventListener('click',runDiagnostics);$('runCheck2').addEventListener('click',runDiagnostics);$('networkRefresh').addEventListener('click',networkCheck);
+$('testConnection')?.addEventListener('click',connectionTest);$('copyReport')?.addEventListener('click',copyReport);
+$('installHelp').addEventListener('click',()=>show('install'));$('connectionState').textContent=navigator.onLine?'Online':'Offline';networkCheck();
+addEventListener('online',()=>{$('connectionState').textContent='Online';networkCheck();announce('Browser reports that the connection is back online.');});
+addEventListener('offline',()=>{$('connectionState').textContent='Offline';networkCheck();announce('Browser reports that the device is offline.');});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if($(id))show(id);});
+if(location.hash&&$(location.hash.slice(1)))show(location.hash.slice(1));
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
