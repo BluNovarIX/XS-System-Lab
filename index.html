@@ -40,6 +40,7 @@ input,textarea{display:block;width:100%;margin:6px 0 12px;padding:11px 12px;bord
    <button class="tile" data-open="system"><div class="ico">▣</div><b>System inspector</b><small>Review iOS information and supported diagnostic routes.</small></button>
    <button class="tile" data-open="diagnostics"><div class="ico">▦</div><b>Live diagnostics</b><small>Check browser, screen, connection and storage information.</small></button>
    <button class="tile" data-open="testbench"><div class="ico">🧪</div><b>Hardware test bench</b><small>Test camera, microphone, speaker, motion, location and touch.</small></button>
+   <button class="tile" data-open="fullcheck"><div class="ico">✓</div><b>Full function checklist</b><small>Run a guided check of the iPhone’s other hardware and services.</small></button>
    <button class="tile" data-open="settings"><div class="ico">⚙</div><b>iOS settings guide</b><small>Safe routes to useful Apple settings.</small></button>
    <button class="tile" data-open="network"><div class="ico">⌁</div><b>Network lab</b><small>Inspect the connection information Safari exposes.</small></button>
    <button class="tile" data-open="developer"><div class="ico">⌘</div><b>Developer guide</b><small>Understand Safari and iOS developer options.</small></button>
@@ -206,6 +207,17 @@ input,textarea{display:block;width:100%;margin:6px 0 12px;padding:11px 12px;bord
   <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
  </section>
 
+ 
+ <section id="fullcheck" class="panel hidden">
+  <div class="bar"><h2>Full function checklist</h2><span class="tag">MANUAL SERVICE CHECK</span></div>
+  <p>Safari cannot directly inspect every iPhone component. This guided checklist lets you test each function using iOS apps and normal phone features, then save the result locally.</p>
+  <div class="notice">Run checks with the phone safely assembled. For Face ID, sensors, cellular, charging and buttons, use the normal iOS functions described below. A Pass means you personally verified the function; it is not an Apple diagnostic certification.</div>
+  <div class="actions"><button id="saveFullCheck">Save checklist</button><button class="secondary" id="exportFullCheck">Export results</button><button class="secondary" id="resetFullCheck">Reset checklist</button></div>
+  <div id="fullCheckList"></div>
+  <div id="fullCheckSummary" class="notice" style="margin-top:12px">No checks completed yet.</div>
+  <div class="actions"><button class="secondary" data-home>Dashboard</button></div>
+ </section>
+
 </main>
 <script>
 'use strict';
@@ -283,6 +295,50 @@ $('analyseBatteryFile').addEventListener('click',async()=>{const file=$('battery
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCamera();stopMicrophone();}});
 const originalHome=home;home=function(){stopCamera();stopMicrophone();originalHome();};
 const originalShow=show;show=function(id){if(id!=='testbench'){stopCamera();stopMicrophone();}originalShow(id);};
+
+
+/* Guided full-device checklist: user-observed results are stored locally. */
+const fullChecks=[
+ ['Display','Screen image and colour','Open a plain white, black and coloured image; look for lines, dead pixels, flicker or discolouration.'],
+ ['Display','Brightness and auto-brightness','Adjust brightness and check automatic brightness in changing light.'],
+ ['Touchscreen','Full touch coverage','Drag across the entire screen, including corners and edges; look for dead zones or ghost touches.'],
+ ['Buttons','Side / power button','Lock and wake the phone; check the button click and response.'],
+ ['Buttons','Volume buttons','Test volume up and down while audio is playing.'],
+ ['Buttons','Ring / silent switch','Toggle silent mode and confirm the status changes.'],
+ ['Face ID','Face ID unlock','Test unlocking and attention-aware behaviour in Settings. A webpage cannot test the TrueDepth system.'],
+ ['Cameras','Rear wide camera','Take photos and video; test focus at near and far distances.'],
+ ['Cameras','Rear telephoto camera','Switch zoom/camera lens where available and check focus and image quality.'],
+ ['Cameras','Front camera','Take a selfie and record a short video; check focus and image.'],
+ ['Cameras','Flash / torch','Test flash in Camera and torch in Control Centre.'],
+ ['Audio','Earpiece speaker','Make a call and listen at normal volume.'],
+ ['Audio','Loudspeaker','Play a known audio clip and check for distortion or crackling.'],
+ ['Audio','Bottom microphone','Record a Voice Memo while speaking normally.'],
+ ['Audio','Front / rear microphones','Record video with front and rear cameras and compare audio.'],
+ ['Connectivity','Cellular calls and SMS','Place a call and send a text where service is available.'],
+ ['Connectivity','Mobile data','Turn Wi-Fi off and load a webpage using mobile data.'],
+ ['Connectivity','Wi-Fi','Connect to a trusted Wi-Fi network and load a webpage.'],
+ ['Connectivity','Bluetooth','Pair with a trusted accessory and confirm audio or data connection.'],
+ ['Connectivity','GPS / Maps','Open Maps and check that the blue location dot follows your position.'],
+ ['Connectivity','NFC / contactless','If available and configured, test a normal contactless payment or NFC interaction. Do not share card details here.'],
+ ['Sensors','Proximity sensor','During a call, bring the phone to your ear; the screen should turn off and wake when moved away.'],
+ ['Sensors','Auto-rotation / motion','Check orientation changes in an app that supports rotation.'],
+ ['Sensors','Compass','Open Compass outdoors and check that the heading responds when you turn.'],
+ ['Sensors','Ambient light sensor','Check auto-brightness response in bright and dim surroundings.'],
+ ['Charging','Lightning wired charging','Test with a known-good cable and adapter; check for stable charging.'],
+ ['Charging','Qi wireless charging','If you have a Qi charger, check that wireless charging starts and remains stable.'],
+ ['Charging','Battery behaviour','Observe percentage movement, unexpected shutdowns, unusual heat and real-world runtime.'],
+ ['Haptics','Vibration / haptics','Check vibration for an incoming call or supported system interaction.']
+];
+const FULL_KEY='xs-system-lab-fullcheck-v1';
+function readFull(){try{return JSON.parse(localStorage.getItem(FULL_KEY)||'{}')}catch(e){return {}}}
+function renderFull(){const saved=readFull();$('fullCheckList').innerHTML=fullChecks.map((c,i)=>'<div class="panel" style="margin:10px 0;padding:12px"><div class="bar"><strong>'+esc(c[0])+' · '+esc(c[1])+'</strong><span class="pill">'+(saved[i]?.status==='pass'?'PASS':saved[i]?.status==='fail'?'FAIL':saved[i]?.status==='na'?'N/A':'UNTESTED')+'</span></div><p class="sub">'+esc(c[2])+'</p><label class="sub" for="fc-'+i+'">Result</label><select id="fc-'+i+'" data-fc="'+i+'" style="width:100%;padding:10px;border-radius:9px;background:#091725;color:var(--txt);border:1px solid #39516a"><option value="todo">Not tested</option><option value="pass">Pass</option><option value="fail">Fail</option><option value="na">Not applicable</option></select><label class="sub" for="fn-'+i+'">Notes (optional)</label><input id="fn-'+i+'" data-fn="'+i+'" maxlength="240" placeholder="Add an observation"></div>').join('');fullChecks.forEach((c,i)=>{const v=saved[i]||{};$('fc-'+i).value=v.status||'todo';$('fn-'+i).value=v.note||'';});updateFullSummary();}
+function collectFull(){const out={};fullChecks.forEach((c,i)=>{out[i]={category:c[0],test:c[1],status:$('fc-'+i).value,note:$('fn-'+i).value.trim()};});return out;}
+function updateFullSummary(){const d=collectFull(),vals=Object.values(d),pass=vals.filter(v=>v.status==='pass').length,fail=vals.filter(v=>v.status==='fail').length,na=vals.filter(v=>v.status==='na').length;const pending=vals.length-pass-fail-na;$('fullCheckSummary').textContent=pass+' passed · '+fail+' failed · '+na+' not applicable · '+pending+' not tested. This is your recorded checklist, not a hardware certification.';}
+$('fullCheckList').addEventListener('change',updateFullSummary);$('fullCheckList').addEventListener('input',updateFullSummary);
+$('saveFullCheck').addEventListener('click',()=>{try{localStorage.setItem(FULL_KEY,JSON.stringify(collectFull()));updateFullSummary();announce('Full function checklist saved on this device.');}catch(e){announce('Could not save checklist. Browser storage may be unavailable.');}});
+$('exportFullCheck').addEventListener('click',()=>{const data={device:'iPhone XS',generated:new Date().toISOString(),results:collectFull(),notice:'User-observed results; not an Apple hardware diagnostic.'};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='xs-system-lab-function-checklist.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('resetFullCheck').addEventListener('click',()=>{if(confirm('Reset all results in the full function checklist?')){localStorage.removeItem(FULL_KEY);renderFull();}});
+renderFull();
 
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
